@@ -66,7 +66,7 @@ a.afil{display:inline-block;background:var(--acc);color:var(--accfg);font-weight
     <li>Toca un punto con un solo dedo: la app te dice el color con palabras y el número del rotulador que más se parece.</li>
     <li>Para un buen resultado, usa fotos con luz natural y sin sombras fuertes.</li>
   </ol>
-  <div class="firma">David Perez<br>10.11.26<br>V1.1</div>
+  <div class="firma">David Perez<br>10.11.26<br>V:2.0</div>
   <button id="introOk">Empezar</button>
   <div class="flags">
     <button data-l="ca" aria-label="Català"><svg viewBox="0 0 27 18" preserveAspectRatio="none"><rect width="27" height="18" fill="#FCDD09"/><g fill="#DA121A"><rect y="2" width="27" height="2"/><rect y="6" width="27" height="2"/><rect y="10" width="27" height="2"/><rect y="14" width="27" height="2"/></g></svg></button>
@@ -184,7 +184,7 @@ function tap(cx,cy){
   for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];c++}
   R=Math.round(R/c);G=Math.round(G/c);B=Math.round(B/c);
   ring.style.display='block';ring.style.left=x+'px';ring.style.top=y+'px';
-  ultimo=[R,G,B];mostrar();
+  ultimo=[R,G,B];mostrar();hablar(nombreI(R,G,B));
 }
 function mostrar(){
   if(!ultimo)return;
@@ -276,6 +276,20 @@ const I18N={
 };
 const COL={ca:{negro:'negre',blanco:'blanc',gris:'gris',rosa:'rosa',rojo:'vermell','marrón':'marró','melocotón':'prèssec',naranja:'taronja','verde oliva':'verd oliva',amarillo:'groc',verde:'verd',turquesa:'turquesa',celeste:'blau cel',azul:'blau',lila:'lila',violeta:'violeta',morado:'morat',fucsia:'fúcsia'},en:{negro:'black',blanco:'white',gris:'gray',rosa:'pink',rojo:'red','marrón':'brown','melocotón':'peach',naranja:'orange','verde oliva':'olive green',amarillo:'yellow',verde:'green',turquesa:'turquoise',celeste:'sky blue',azul:'blue',lila:'lilac',violeta:'violet',morado:'purple',fucsia:'fuchsia'},eu:{negro:['beltza','beltz'],blanco:['zuria','zuri'],gris:['grisa','gris'],rosa:['arrosa','arrosa'],rojo:['gorria','gorri'],'marrón':['marroia','marroi'],'melocotón':['mertxika-kolorea','mertxika-kolore'],naranja:['laranja','laranja'],'verde oliva':['oliba-berdea','oliba-berde'],amarillo:['horia','hori'],verde:['berdea','berde'],turquesa:['turkesa','turkesa'],celeste:['zeru-urdina','zeru-urdin'],azul:['urdina','urdin'],lila:['lila','lila'],violeta:['bioleta','bioleta'],morado:['morea','more'],fucsia:['fuksia','fuksia']}};
 const T=k=>I18N[lang][k];
+const VOZ={es:'es-ES',ca:'ca-ES',en:'en-US',eu:'eu-ES'};
+function hablar(txt){
+  try{
+    if(!('speechSynthesis' in window))return;
+    const vs=speechSynthesis.getVoices();
+    const buscar=c=>vs.find(x=>x.lang.replace('_','-').toLowerCase()===c.toLowerCase())||vs.find(x=>x.lang.toLowerCase().startsWith(c.slice(0,2).toLowerCase()));
+    let cod=VOZ[lang],v=buscar(cod);
+    if(!v&&vs.length&&lang!=='en'){cod='es-ES';v=buscar(cod)}
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang=cod;if(v)u.voice=v;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
 function nombreI(R,G,B){
   let n=nombre(R,G,B);
   if(lang==='es')return n;
